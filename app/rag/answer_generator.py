@@ -7,6 +7,14 @@ from langchain_core.prompts import ChatPromptTemplate
 # 1. Get the existing LLM
 llm = get_llm()
 
+# Initial relevance threshold based on local retrieval tests.
+# This is a raw CrossEncoder score, not a probability.
+MIN_RERANKER_SCORE = 3.0
+
+INSUFFICIENT_EVIDENCE_MESSAGE = (
+    "I couldn't find enough reliable information "
+    "to answer that question accurately."
+)
 
 # 2. Define the answer-generation prompt
 prompt = ChatPromptTemplate.from_messages([
@@ -107,25 +115,69 @@ structured_llm = llm.with_structured_output(RAGAnswer)
 
 answer_chain = prompt | structured_llm
 
+def validate_source_ids(source_ids, source_mapping):
+
+    valid_ids = []
+    used_sources = []
+
+    for source_id in source_ids:
+
+        if source_id not in source_mapping:
+            continue
+
+        if source_id in valid_ids:
+            continue
+
+        valid_ids.append(source_id)
+
+        source = source_mapping[source_id]
+
+        if source["url"] and not any(
+            item["url"] == source["url"]
+            for item in used_sources
+        ):
+            used_sources.append(source)
+
+    return valid_ids, used_sources
 
 # 4. Main RAG function
 
 def generate_answer(question: str):
 
-   # Step 1: Retrieve 15 candidate chunks
+    # Step 1: Retrieve candidate chunks
     retrieved_chunks = hybrid_search(
         query=question,
         n_results=15
     )
 
-    # Step 2: Rerank the retrieved chunks
+    # Step 2: Rerank retrieved documents
     reranked_chunks = rerank_documents(
         query=question,
         documents=retrieved_chunks
     )
 
-    # Step 3: Select the top 5 relevant chunks
-    retrieved_chunks = reranked_chunks[:5]
+    # Step 3: Apply relevance threshold
+    relevant_chunks = [
+        chunk
+        for chunk in reranked_chunks
+        if chunk.get("reranker_score", float("-inf"))
+        >= MIN_RERANKER_SCORE
+    ]
+
+    # Keep only the five highest-scoring relevant chunks
+    retrieved_chunks = relevant_chunks[:5]
+
+    print("\n========== RELEVANCE VALIDATION ==========")
+
+    if reranked_chunks:
+        print(
+            "Highest reranker score:",
+            reranked_chunks[0].get("reranker_score")
+        )
+
+    print("Threshold:", MIN_RERANKER_SCORE)
+    print("Relevant documents:", len(retrieved_chunks))
+
     print("\n========== RETRIEVAL DEBUG ==========")
 
     for index, chunk in enumerate(retrieved_chunks, start=1):
@@ -142,10 +194,11 @@ def generate_answer(question: str):
     # Handle empty retrieval
     if not retrieved_chunks:
         return {
-            "answer": "I couldn't find enough reliable information to answer that question.",
-            "sources": []
-        }
-
+        "answer": INSUFFICIENT_EVIDENCE_MESSAGE,
+        "sources": [],
+        "source_ids": []
+    }
+    
     # Prepare context and source mapping
     context_parts = []
     source_mapping = {}
@@ -187,23 +240,24 @@ def generate_answer(question: str):
         "context": context
     })
 
-    # Map LLM-selected source IDs to source details
-    used_sources = []
+    # Validate source IDs returned by the LLM
 
-    for source_id in response.source_ids:
+    validated_source_ids, used_sources = validate_source_ids(
+        response.source_ids,
+        source_mapping
+    )
 
-        if source_id in source_mapping:
-            source = source_mapping[source_id]
+    # Do not return a factual answer without valid supporting sources
+    if not validated_source_ids:
 
-            # Avoid duplicate URLs
-            if source["url"] and not any(
-                item["url"] == source["url"]
-                for item in used_sources
-            ):
-                used_sources.append(source)
+        return {
+            "answer": INSUFFICIENT_EVIDENCE_MESSAGE,
+            "sources": [],
+            "source_ids": []
+        }
 
     return {
         "answer": response.answer,
         "sources": used_sources,
-        "source_ids": response.source_ids
+        "source_ids": validated_source_ids
     }

@@ -17,7 +17,6 @@ st.set_page_config(
     layout="centered"
 )
 
-
 # ---------------------------------
 # SIMPLE CSS
 # ---------------------------------
@@ -80,12 +79,6 @@ with header_col1:
 
     st.title("Banarasi Bhaukal Travel Guru")
 
-    st.markdown(
-        '<p class="chat-subtitle">'
-        'Your AI-powered travel assistant'
-        '</p>',
-        unsafe_allow_html=True
-    )
 
 with header_col2:
 

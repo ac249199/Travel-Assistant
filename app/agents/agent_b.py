@@ -1,4 +1,4 @@
-
+import re
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.services.llm_service import get_llm
@@ -99,24 +99,65 @@ def run_trip_planning(
 
         conversation_states[conversation_id] = trip_state
 
-    # Step 3: Extract details from latest message
-    extracted_details = trip_request_chain.invoke({
-        "user_query": user_query
-    })
+    
+    # Step 3: Context-aware extraction of traveller count
 
-    print("\nExtracted Trip Details:", extracted_details)
+    extracted_details = None
 
-    # Step 4: Update existing state
-    if extracted_details.destination is not None:
-        trip_state["destination"] = extracted_details.destination
+    # If destination and duration are already known
+    # and only traveller count is missing, interpret
+    # a numeric reply using the conversation context.
 
-    if extracted_details.duration_days is not None:
-        trip_state["duration_days"] = extracted_details.duration_days
+    if (
+        trip_state["destination"] is not None
+        and trip_state["duration_days"] is not None
+        and trip_state["travellers"] is None
+    ):
 
-    if extracted_details.travellers is not None:
-        trip_state["travellers"] = extracted_details.travellers
+        match = re.fullmatch(
+            r"(\d+)(?:\s*(?:travellers?|people|persons|adults))?",
+            user_query.strip(),
+            re.IGNORECASE
+        )
 
-    print("\nUpdated Trip State:", trip_state)
+        if match:
+            traveller_count = int(match.group(1))
+
+            if traveller_count > 0:
+                trip_state["travellers"] = traveller_count
+
+                print(
+                    "\nExtracted Traveller Count:",
+                    traveller_count
+                )
+
+    # Use the LLM for all other extraction cases
+    if trip_state["travellers"] is None or extracted_details is None:
+
+        # If a valid numeric traveller count was extracted,
+        # do not invoke the LLM again for this reply.
+        if not (
+            trip_state["destination"] is not None
+            and trip_state["duration_days"] is not None
+            and trip_state["travellers"] is not None
+        ):
+            extracted_details = trip_request_chain.invoke({
+                "user_query": user_query
+            })
+
+            print("\nExtracted Trip Details:", extracted_details)
+
+    # Step 4: Update existing state using LLM extraction
+    if extracted_details is not None:
+
+        if extracted_details.destination is not None:
+            trip_state["destination"] = extracted_details.destination
+
+        if extracted_details.duration_days is not None:
+            trip_state["duration_days"] = extracted_details.duration_days
+
+        if extracted_details.travellers is not None:
+            trip_state["travellers"] = extracted_details.travellers
 
     # Step 5: Identify missing information
     missing_information = []
