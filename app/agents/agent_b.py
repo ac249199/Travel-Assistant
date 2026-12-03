@@ -31,6 +31,8 @@ llm = get_llm()
 # 1. TRIP PLANNING CONVERSATION STATE
 # =========================================================
 
+# REVIEW (Arko Sengupta): In-memory global state - see the note in orchestrator.py (lost on restart,
+#   never cleaned up).
 conversation_states = {}
 
 
@@ -132,6 +134,8 @@ def run_trip_planning(
                 )
 
     # Use the LLM for all other extraction cases
+    # REVIEW (Arko Sengupta): extracted_details is always None at this point, so this condition is
+    #   always True. Simplify this logic.
     if trip_state["travellers"] is None or extracted_details is None:
 
         # If a valid numeric traveller count was extracted,
@@ -182,6 +186,8 @@ def run_trip_planning(
         )
 
     # Step 7: Create validated trip request
+    # REVIEW (Arko Sengupta): destination accepts anything (e.g. 'Goa') but retrieval only covers
+    #   Varanasi - validate in code, not via the prompt. duration_days has no upper bound.
     trip_request = TripPlanningRequest(
         destination=trip_state["destination"],
         duration_days=trip_state["duration_days"],
@@ -231,6 +237,8 @@ async def run_agent_b(
                 user_query=user_query
             )
 
+        # REVIEW (Arko Sengupta): This state is never cleared, so after confirming a booking every
+        #   future message returns this text until 'New Chat'. Clear the state or allow new requests.
         elif booking_status == "ready_for_booking":
 
             return (
@@ -260,6 +268,8 @@ async def run_agent_b(
         )
 
     # Step 3: Identify the requested workflow
+    # REVIEW (Arko Sengupta): Second LLM routing call repeating the orchestrator's classification.
+    #   Merge into one step.
     workflow_result = route_agent_b(user_query)
 
     workflow = workflow_result.workflow

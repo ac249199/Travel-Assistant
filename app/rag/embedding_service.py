@@ -5,6 +5,8 @@ from sentence_transformers import SentenceTransformer
 # 1. Load the embedding model
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
 
+# REVIEW (Arko Sengupta): Loaded at import time (slow startup). English-only model - Hindi/Hinglish
+#   queries will retrieve poorly.
 embedding_model = SentenceTransformer(MODEL_NAME)
 
 

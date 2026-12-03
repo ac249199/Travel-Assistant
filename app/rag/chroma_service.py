@@ -2,6 +2,9 @@
 import chromadb
 
 # 1. Create a persistent ChromaDB client
+# REVIEW (Arko Sengupta): Relative path depends on the working directory. Run from another folder and
+#   get_or_create_collection silently creates an EMPTY collection -> every answer becomes 'not enough
+#   information'. Use Path(__file__)-based paths and get_collection.
 client = chromadb.PersistentClient(
     path="data/chroma_db"
 )

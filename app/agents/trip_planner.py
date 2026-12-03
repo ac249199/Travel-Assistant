@@ -82,6 +82,9 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 
+# REVIEW (Arko Sengupta): Itinerary retrieval has no reranker/threshold, unlike the main RAG. Prompt
+#   rule 13 (no places outside the context) conflicts with rule 5 (adapt to interests), and interests
+#   are never collected.
 def generate_trip_plan(request: TripPlanningRequest):
 
     # Step 1: Retrieve relevant itinerary chunks

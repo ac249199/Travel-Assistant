@@ -64,6 +64,9 @@ def validate_travel_search_scope(user_query: str) -> GuardrailResult:
         "tickets"
     ]
 
+    # REVIEW (Arko Sengupta): Substring matching bug: 'bus' matches 'business', so 'find business
+    #   class flights' is BLOCKED; 'cab' matches 'vocabulary'. Use word boundaries (\b) or let the
+    #   classifier own scope. There are also no prompt-injection checks.
     unsupported_services = [
         "bus",
         "buses",

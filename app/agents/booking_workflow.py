@@ -6,6 +6,7 @@ from app.schemas.booking_schema import BookingRequest
 # 1. BOOKING CONVERSATION STATE
 # =========================================================
 
+# REVIEW (Arko Sengupta): Customer name and email are kept in process memory indefinitely (PII).
 booking_states = {}
 
 
@@ -118,6 +119,8 @@ def collect_booking_details(
 
     if booking_state["customer_name"] is None:
 
+        # REVIEW (Arko Sengupta): Any text is accepted as the name (e.g. 'actually show me trains').
+        #   Validate it and allow cancel.
         booking_state["customer_name"] = user_query.strip()
 
         return "Thank you. Please provide your email address."
@@ -163,6 +166,7 @@ def collect_booking_details(
 # =========================================================
 
 
+# REVIEW (Arko Sengupta): Imports belong at the top of the file.
 import re
 
 def confirm_booking(

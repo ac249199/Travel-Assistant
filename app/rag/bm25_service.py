@@ -6,6 +6,8 @@ from rank_bm25 import BM25Okapi
 
 
 # 1. Load all chunks
+# REVIEW (Arko Sengupta): Relative path, loaded at import time. Tokenizer has no stopword removal or
+#   stemming.
 with open(
     "data/varanasi_chunks.json",
     "r",

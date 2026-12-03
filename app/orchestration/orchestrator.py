@@ -60,6 +60,10 @@ async def orchestrate(
     # =====================================================
 
     # Continue an existing Booking conversation
+    # REVIEW (Arko Sengupta): Sticky state: once a conversation is in a workflow, EVERY message goes
+    #   there - even 'tell me about Ganga Aarti'. There is no cancel/escape or topic-change detection.
+    #   These module-level dicts are lost on restart, never cleaned up (memory leak), not shared
+    #   across workers, and hold customer PII. Consider a LangGraph StateGraph with a checkpointer.
     if conversation_id in booking_states:
 
         print("Continuing existing Booking conversation...")
@@ -122,6 +126,10 @@ async def orchestrate(
 
         if isinstance(response, dict):
 
+            # REVIEW (Arko Sengupta): Statuses like 'awaiting_station_selection' and 'error' are
+            #   passed through here but are NOT in VALID_STATUSES (response_guardrails.py), so the
+            #   response is replaced by the generic fallback. Result: the train station selection list
+            #   is never shown to the user.
             status = response.get(
                 "status",
                 "completed"
@@ -146,6 +154,9 @@ async def orchestrate(
     # STEP 2: CLASSIFY A NEW USER REQUEST
     # =====================================================
 
+    # REVIEW (Arko Sengupta): Blocking sync call inside an async function. This is also the 1st of 3
+    #   serial LLM calls (classifier -> Agent B router -> extractor) before any real work; the router
+    #   repeats this same decision.
     classification = classify_intent(user_query)
 
     intent = classification.intent
@@ -247,5 +258,7 @@ async def orchestrate(
         "status": "general",
         "intent": intent,
         "agent": "general",
+        # REVIEW (Arko Sengupta): Placeholder text is shown to users for greetings like 'Hello'. Add a
+        #   real general-chat response.
         "message": "This is a general conversation."
     })

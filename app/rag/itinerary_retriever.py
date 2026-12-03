@@ -2,6 +2,9 @@
 import chromadb
 from sentence_transformers import SentenceTransformer
 
+# REVIEW (Arko Sengupta): Second copy of the same embedding model already loaded in
+#   embedding_service.py - reuse it. Also uses './chroma_db', a different DB from data/chroma_db used
+#   elsewhere.
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 client = chromadb.PersistentClient(path="./chroma_db")

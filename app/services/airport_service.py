@@ -1,6 +1,8 @@
 
 # Common Indian airport mappings
 
+# REVIEW (Arko Sengupta): Hard-coded 14 cities: 'Bombay', 'DEL', 'New Delhi, India' all fail. Use an
+#   airport dataset or an autocomplete API.
 AIRPORT_CODES = {
     "varanasi": {
         "code": "VNS",

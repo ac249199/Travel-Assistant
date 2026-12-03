@@ -15,6 +15,9 @@ STAYAPI_API_KEY = os.getenv("STAYAPI_API_KEY")
 SERPAPI_API_KEY = os.getenv("SERPAPI_API_KEY")
 RAILCORE_API_KEY = os.getenv("RAILCORE_API_KEY")
 
+# REVIEW (Arko Sengupta): Requires STAYAPI and GOOGLE keys even for RAG-only use, but never validates
+#   SERPAPI/RAILCORE. Raising at import also blocks testing. Use pydantic-settings and validate per
+#   feature.
 if not OPENAI_API_KEY:
     raise ValueError("OPENAI_API_KEY is missing")
 

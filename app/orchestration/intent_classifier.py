@@ -16,6 +16,9 @@ structured_llm = llm.with_structured_output(
 
 
 # Define classification instructions
+# REVIEW (Arko Sengupta): The prompt says travel_search includes buses/activities, but the guardrail
+#   and the Agent B router say it doesn't - conflicting definitions. The classifier sees only the
+#   current message (no history), so follow-ups like 'what about its history?' get misrouted.
 prompt = ChatPromptTemplate.from_messages([
 
     (

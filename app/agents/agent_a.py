@@ -115,6 +115,9 @@ async def run_agent_a(user_query: str):
     )
 
     # Create agent executor
+    # REVIEW (Arko Sengupta): AgentExecutor (langchain_classic) is a legacy API, and the agent is
+    #   rebuilt on every request with verbose=True. Build it once; prefer create_agent / LangGraph.
+    #   Agent A has no conversation memory.
     agent_executor = AgentExecutor(
         agent=agent,
         tools=tools,

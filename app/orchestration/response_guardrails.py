@@ -6,6 +6,8 @@ VALID_AGENTS = {
     "guardrail"
 }
 
+# REVIEW (Arko Sengupta): Missing 'awaiting_station_selection' and 'error' (returned by travel_search)
+#   - those responses get swallowed by the fallback below.
 VALID_STATUSES = {
     "completed",
     "general",
@@ -85,6 +87,8 @@ def validate_response(result: dict) -> dict:
 
             response = str(result["response"])
 
+            # REVIEW (Arko Sengupta): Replacing one exact sentence is bypassed by any rephrasing -
+            #   this is not a real guardrail.
             response = response.replace(
                 "Your booking is confirmed.",
                 "Your booking details are confirmed."

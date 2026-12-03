@@ -1,4 +1,6 @@
 
+# REVIEW (Arko Sengupta): This file is ~1,300 lines. Split it into hotel/, flight/, train/ and
+#   selection.py modules.
 import json
 import re
 from datetime import date, datetime
@@ -101,6 +103,8 @@ def select_travel_option(
     query = user_query.strip().lower()
 
     # Match numerical selection
+    # REVIEW (Arko Sengupta): Takes the FIRST number in the message: 'for 3 people, option 1' selects
+    #   option 3, and '2nd' does not match at all.
     number_match = re.search(
         r"\b(?:option|number|no\.?|choice)?\s*(\d+)\b",
         query
@@ -143,6 +147,9 @@ def select_travel_option(
                     str(option.get("train_number", ""))
                 ])
 
+            # REVIEW (Arko Sengupta): Checks whether the WHOLE query ('book taj ganges') is a
+            #   substring of the name ('Taj Ganges') - never true, so selecting by name never works.
+            #   Reverse the check or use fuzzy matching.
             if query and query in searchable_text.lower():
 
                 selected_option = option
@@ -286,6 +293,7 @@ def extract_explicit_dates(user_query: str) -> list[date]:
     return list(dict.fromkeys(extracted_dates))
 
 
+# REVIEW (Arko Sengupta): Good: deterministic override of LLM date parsing - keep this pattern.
 def apply_deterministic_dates(
     search_state: dict,
     user_query: str
@@ -559,6 +567,9 @@ def collect_travel_search_details(
 
     for date_field in date_fields:
         date_value = search_state.get(date_field)
+        # REVIEW (Arko Sengupta): date.today().replace(year=+10) raises ValueError on 29 Feb, and this
+        #   runs outside the try block, so it crashes. Past dates are also silently reset to None
+        #   without telling the user why.
         if date_value is not None and not (
             date.today() <= date_value <= date.today().replace(
                 year=date.today().year + 10
@@ -632,6 +643,7 @@ def collect_travel_search_details(
 # 8. STAYAPI DESTINATION LOOKUP
 # =========================================================
 
+# REVIEW (Arko Sengupta): A cached dev fixture (relative path) is used in the production code path.
 def get_stayapi_destination(destination: str):
 
     destination_file = Path(
@@ -841,6 +853,9 @@ def format_hotel_results_for_user(search_result: dict):
 # 11. FLIGHT SEARCH
 # =========================================================
 
+# REVIEW (Arko Sengupta): children/infants are collected but never passed to search_flights. Same for
+#   hotel budget_per_night/preferences and train class/quota - users are asked for details that are
+#   ignored.
 def execute_flight_search(search_request: dict):
 
     print("\n========== FLIGHT SEARCH ==========")
@@ -1290,6 +1305,8 @@ async def run_travel_search(
                 "message": "Unsupported travel search category."
             }
 
+    # REVIEW (Arko Sengupta): On error the search state is kept, so the user stays stuck in this flow,
+    #   and this message is replaced by the response-guardrail fallback anyway.
     except Exception as error:
 
         print("\nTravel Search API Error:", str(error))

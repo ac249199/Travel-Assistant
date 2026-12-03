@@ -1,4 +1,7 @@
 
+# REVIEW (Arko Sengupta): Repo-level notes: no README (despite the 'added read me' commit); .pyc files
+#   are committed (remove with git rm --cached); two Chroma DBs (./chroma_db and data/chroma_db) plus
+#   .npy/PDF build artifacts are committed; all tests live in archive/ and most have no asserts.
 import streamlit as st
 import asyncio
 import uuid
@@ -123,6 +126,8 @@ if not st.session_state.messages:
 # RESPONSE EXTRACTION
 # ---------------------------------
 
+# REVIEW (Arko Sengupta): For status 'clarification_required' the orchestrator returns only
+#   'missing_information', so this falls through to str(response) and the user sees a raw Python dict.
 def extract_response(response):
 
     if isinstance(response, dict):
@@ -205,6 +210,9 @@ if user_query:
 
             try:
 
+                # REVIEW (Arko Sengupta): asyncio.run inside Streamlit, while most 'async' code
+                #   underneath is blocking (requests.get, chain.invoke). Either go fully async or keep
+                #   it synchronous.
                 response = asyncio.run(
                     orchestrate(
                         user_query,
@@ -214,6 +222,8 @@ if user_query:
 
                 assistant_response = extract_response(response)
 
+            # REVIEW (Arko Sengupta): Showing str(e) to users leaks internals. Log the exception and
+            #   show a generic message.
             except Exception as e:
 
                 assistant_response = (
