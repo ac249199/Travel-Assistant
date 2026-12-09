@@ -1,13 +1,29 @@
 
+<<<<<<< HEAD
 # REVIEW (Arko Sengupta): Repo-level notes: no README (despite the 'added read me' commit); .pyc files
 #   are committed (remove with git rm --cached); two Chroma DBs (./chroma_db and data/chroma_db) plus
 #   .npy/PDF build artifacts are committed; all tests live in archive/ and most have no asserts.
-import streamlit as st
-import asyncio
+=======
+import logging
 import uuid
-import re
+
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
+import streamlit as st
 
 from app.orchestration.orchestrator import orchestrate
+from app.services.async_runner import run_async
+
+
+# ---------------------------------
+# LOGGING CONFIGURATION
+# ---------------------------------
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------
@@ -19,6 +35,7 @@ st.set_page_config(
     page_icon="🧭",
     layout="centered"
 )
+
 
 # ---------------------------------
 # SIMPLE CSS
@@ -79,12 +96,9 @@ def start_new_chat():
 header_col1, header_col2 = st.columns([4, 1])
 
 with header_col1:
-
     st.title("Banarasi Bhaukal Travel Guru")
 
-
 with header_col2:
-
     st.button(
         "＋ New Chat",
         on_click=start_new_chat,
@@ -130,32 +144,85 @@ if not st.session_state.messages:
 #   'missing_information', so this falls through to str(response) and the user sees a raw Python dict.
 def extract_response(response):
 
-    if isinstance(response, dict):
+    # Handle non-dictionary responses
+    if not isinstance(response, dict):
+        return str(response)
 
-        assistant_response = response.get("response")
+    # 1. Handle clarification requests
+    if response.get("status") == "clarification_required":
 
-        if isinstance(assistant_response, dict):
+        missing = response.get("missing_information", [])
 
-            assistant_response = (
-                assistant_response.get("message")
-                or assistant_response.get("formatted_message")
-                or assistant_response.get("answer")
-                or str(assistant_response)
+        if isinstance(missing, str):
+            missing = [missing]
+
+        if missing:
+
+            details = "\n".join(
+                f"- {item}" for item in missing
             )
 
-        elif not assistant_response:
-
-            assistant_response = (
-                response.get("message")
-                or response.get("formatted_message")
-                or response.get("answer")
-                or str(response)
+            return (
+                "I'd be happy to help! I just need a little "
+                "more information:\n\n"
+                f"{details}\n\n"
+                "Please share these details so I can continue."
             )
 
-    else:
-        assistant_response = str(response)
+        return (
+            "I need a little more information to help you. "
+            "Could you please clarify your request?"
+        )
 
-    return str(assistant_response)
+    # 2. Extract normal response
+    assistant_response = response.get("response")
+
+    # 3. Handle nested response dictionaries
+    if isinstance(assistant_response, dict):
+
+        assistant_response = (
+            assistant_response.get("message")
+            or assistant_response.get("formatted_message")
+            or assistant_response.get("answer")
+        )
+
+    # 4. Handle alternative response fields
+    if not assistant_response:
+
+        assistant_response = (
+            response.get("message")
+            or response.get("formatted_message")
+            or response.get("answer")
+        )
+
+    # 5. Handle error responses
+    if not assistant_response and response.get("status") == "error":
+
+        return (
+            "Sorry, I couldn't process your request. "
+            "Please try again."
+        )
+
+    # 6. Prevent raw dictionary output
+    if isinstance(assistant_response, dict):
+
+        return (
+            "Sorry, I couldn't format the response correctly. "
+            "Please try again."
+        )
+
+    # 7. Handle list responses
+    if isinstance(assistant_response, list):
+
+        return "\n".join(
+            str(item) for item in assistant_response
+        )
+
+    # 8. Final fallback
+    return str(
+        assistant_response
+        or "Sorry, I couldn't generate a response."
+    )
 
 
 # ---------------------------------
@@ -164,9 +231,10 @@ def extract_response(response):
 
 def display_response(content):
 
-    # Render normal Markdown, headings, lists and links.
-    # Convert escaped separator lines into clean horizontal rules.
-    content = content.replace("\\==========", "==========")
+    content = content.replace(
+        "\\==========",
+        "=========="
+    )
 
     st.markdown(content)
 
@@ -193,7 +261,10 @@ user_query = st.chat_input(
 
 if user_query:
 
-    # Save and display user message
+    # ---------------------------------
+    # SAVE AND DISPLAY USER MESSAGE
+    # ---------------------------------
+
     st.session_state.messages.append({
         "role": "user",
         "content": user_query
@@ -202,39 +273,67 @@ if user_query:
     with st.chat_message("user"):
         st.markdown(user_query)
 
+    # ---------------------------------
+    # GET PREVIOUS CONVERSATION HISTORY
+    # ---------------------------------
 
-    # Get response from Orchestrator
+    conversation_history = st.session_state.messages[:-1]
+
+    # ---------------------------------
+    # GET RESPONSE FROM ORCHESTRATOR
+    # ---------------------------------
+
     with st.chat_message("assistant"):
 
         with st.spinner("Planning your experience..."):
 
             try:
 
+<<<<<<< HEAD
                 # REVIEW (Arko Sengupta): asyncio.run inside Streamlit, while most 'async' code
                 #   underneath is blocking (requests.get, chain.invoke). Either go fully async or keep
                 #   it synchronous.
                 response = asyncio.run(
+=======
+                response = run_async(
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
                     orchestrate(
-                        user_query,
-                        conversation_id=st.session_state.conversation_id
+                        user_query=user_query,
+                        conversation_id=st.session_state.conversation_id,
+                        conversation_history=conversation_history
                     )
                 )
 
                 assistant_response = extract_response(response)
 
+<<<<<<< HEAD
             # REVIEW (Arko Sengupta): Showing str(e) to users leaks internals. Log the exception and
             #   show a generic message.
             except Exception as e:
+=======
+            except Exception:
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
 
+                # Log complete technical details in terminal
+                logger.exception(
+                    "Error while processing user query. "
+                    "Conversation ID: %s",
+                    st.session_state.conversation_id
+                )
+
+                # Show a safe message to the user
                 assistant_response = (
-                    "Something went wrong while processing your request.\n\n"
-                    f"Error: `{str(e)}`"
+                    "Sorry, something went wrong while "
+                    "processing your request.\n\n"
+                    "Please try again in a moment."
                 )
 
         display_response(assistant_response)
 
+    # ---------------------------------
+    # SAVE ASSISTANT RESPONSE
+    # ---------------------------------
 
-    # Save assistant response
     st.session_state.messages.append({
         "role": "assistant",
         "content": assistant_response

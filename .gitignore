@@ -35,3 +35,7 @@ htmlcov/
 
 # Local model and cache files
 .cache/
+
+# Chroma vector database
+chroma_db/
+data/chroma_db/

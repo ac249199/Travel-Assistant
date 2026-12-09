@@ -1,6 +1,7 @@
 
 from app.orchestration.response_guardrails import validate_response
 from app.orchestration.intent_classifier import classify_intent
+from app.orchestration.followup_resolver import resolve_followup
 
 from app.agents.booking_workflow import booking_states
 from app.agents.agent_a import run_agent_a
@@ -23,10 +24,6 @@ from app.orchestration.input_guardrails import (
 # =====================================================
 
 def finalize_response(result: dict) -> dict:
-    """
-    Validate every orchestrator response before
-    returning it to the frontend.
-    """
     return validate_response(result)
 
 
@@ -36,7 +33,8 @@ def finalize_response(result: dict) -> dict:
 
 async def orchestrate(
     user_query: str,
-    conversation_id: str = "default"
+    conversation_id: str = "default",
+    conversation_history: list = None
 ):
 
     print("\n========== ORCHESTRATOR ==========")
@@ -56,9 +54,10 @@ async def orchestrate(
         })
 
     # =====================================================
-    # STEP 1: CHECK FOR AN EXISTING CONVERSATION
+    # STEP 1: CHECK PENDING AGENT B STATES
     # =====================================================
 
+<<<<<<< HEAD
     # Continue an existing Booking conversation
     # REVIEW (Arko Sengupta): Sticky state: once a conversation is in a workflow, EVERY message goes
     #   there - even 'tell me about Ganga Aarti'. There is no cancel/escape or topic-change detection.
@@ -149,35 +148,94 @@ async def orchestrate(
             "agent": "agent_b",
             "response": response
         })
+=======
+    has_pending_agent_b_state = (
+        conversation_id in booking_states
+        or conversation_id in conversation_states
+        or conversation_id in travel_search_states
+    )
+
+    print(
+        "Pending Agent B State:",
+        has_pending_agent_b_state
+    )
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
 
     # =====================================================
-    # STEP 2: CLASSIFY A NEW USER REQUEST
+    # STEP 2: RESOLVE QUERY AND IDENTIFY INTENT
     # =====================================================
 
+<<<<<<< HEAD
     # REVIEW (Arko Sengupta): Blocking sync call inside an async function. This is also the 1st of 3
     #   serial LLM calls (classifier -> Agent B router -> extractor) before any real work; the router
     #   repeats this same decision.
     classification = classify_intent(user_query)
+=======
+    if has_pending_agent_b_state:
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
 
-    intent = classification.intent
-    target_agent = classification.target_agent
+        # Preserve the exact user reply.
+        # Agent B needs the original value to update
+        # the existing conversation state.
 
+        resolved_query = user_query
+
+        # Continue the existing Agent B workflow
+        # without classifying the reply as a new request.
+
+        target_agent = "agent_b"
+
+        if conversation_id in booking_states:
+            intent = "booking"
+
+        elif conversation_id in conversation_states:
+            intent = "trip_planning"
+
+        elif conversation_id in travel_search_states:
+            intent = "travel_search"
+
+        print("Continuing pending Agent B workflow.")
+
+    else:
+
+        # Resolve contextual follow-ups only when
+        # there is no active Agent B workflow.
+
+        resolved_query = resolve_followup(
+            user_query=user_query,
+            conversation_history=conversation_history or []
+        )
+
+        # Classify new requests normally.
+
+        classification = classify_intent(resolved_query)
+
+        intent = classification.intent
+        target_agent = classification.target_agent
+
+    print("Original Query:", user_query)
+    print("Resolved Query:", resolved_query)
     print("Detected Intent:", intent)
     print("Target Agent:", target_agent)
 
     # =====================================================
-    # STEP 2A: TRAVEL SEARCH SCOPE GUARDRAIL
+    # STEP 3: TRAVEL SEARCH SCOPE GUARDRAIL
     # =====================================================
+
+    # Existing workflows have already passed their
+    # initial scope validation. Preserve their follow-ups.
 
     if (
         target_agent == "agent_b"
         and intent in ["travel_search", "booking"]
+        and not has_pending_agent_b_state
     ):
 
-        scope_check = validate_travel_search_scope(user_query)
+        scope_check = validate_travel_search_scope(
+            resolved_query
+        )
 
         if not scope_check.allowed:
-
             return finalize_response({
                 "status": "blocked",
                 "intent": intent,
@@ -186,32 +244,57 @@ async def orchestrate(
             })
 
     # =====================================================
-    # STEP 3: ROUTE TO AGENT B
+    # STEP 4: ROUTE TO AGENT B
     # =====================================================
 
     if target_agent == "agent_b":
 
-        print("Forwarding request to Agent B...")
+        if conversation_id in booking_states:
+            print("Continuing existing Booking conversation...")
+
+        elif conversation_id in conversation_states:
+            print("Continuing existing Trip Planning conversation...")
+
+        elif conversation_id in travel_search_states:
+            print("Continuing existing Travel Search conversation...")
+
+        else:
+            print("Starting a new Agent B workflow...")
 
         response = await run_agent_b(
-            user_query=user_query,
+            user_query=resolved_query,
             conversation_id=conversation_id
         )
 
-        if isinstance(response, dict):
+        # =================================================
+        # DETERMINE RESPONSE STATUS
+        # =================================================
 
-            status = response.get(
-                "status",
-                "completed"
-            )
+        if conversation_id in booking_states:
+
+            current_booking = booking_states[conversation_id]
+
+            if current_booking["booking_status"] == "ready_for_booking":
+                status = "ready_for_booking"
+
+            else:
+                status = "awaiting_information"
+
+        elif isinstance(response, dict):
+
+            status = response.get("status", "completed")
+
+        elif conversation_id in conversation_states:
+
+            status = "awaiting_information"
+
+        elif conversation_id in travel_search_states:
+
+            status = "awaiting_information"
 
         else:
 
-            status = (
-                "awaiting_information"
-                if conversation_id in conversation_states
-                else "completed"
-            )
+            status = "completed"
 
         return finalize_response({
             "status": status,
@@ -221,7 +304,7 @@ async def orchestrate(
         })
 
     # =====================================================
-    # STEP 4: HANDLE CLARIFICATION
+    # STEP 5: HANDLE CLARIFICATION
     # =====================================================
 
     if classification.clarification_needed:
@@ -234,14 +317,17 @@ async def orchestrate(
         })
 
     # =====================================================
-    # STEP 5: ROUTE TO AGENT A
+    # STEP 6: ROUTE TO AGENT A
     # =====================================================
 
     if target_agent == "agent_a":
 
         print("Forwarding request to Agent A...")
 
-        response = await run_agent_a(user_query)
+        response = await run_agent_a(
+            user_query=resolved_query,
+            conversation_history=conversation_history or []
+        )
 
         return finalize_response({
             "status": "completed",
@@ -251,12 +337,12 @@ async def orchestrate(
         })
 
     # =====================================================
-    # STEP 6: HANDLE GENERAL CONVERSATION
+    # STEP 7: GENERAL CONVERSATION
     # =====================================================
 
     return finalize_response({
         "status": "general",
-        "intent": intent,
+        "intent": "general",
         "agent": "general",
         # REVIEW (Arko Sengupta): Placeholder text is shown to users for greetings like 'Hello'. Add a
         #   real general-chat response.

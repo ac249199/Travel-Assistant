@@ -2,6 +2,7 @@
 # REVIEW (Arko Sengupta): This file is ~1,300 lines. Split it into hotel/, flight/, train/ and
 #   selection.py modules.
 import json
+import logging
 import re
 from datetime import date, datetime
 from pathlib import Path
@@ -33,6 +34,8 @@ from app.services.airport_service import resolve_airport
 from app.schemas.travel_search_extraction_schema import (
     TravelSearchExtraction
 )
+
+logger = logging.getLogger(__name__)
 
 
 # =========================================================
@@ -241,18 +244,27 @@ MONTH_PATTERN = (
     r"Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
 )
 
+
 DATE_PATTERNS = [
+    # Dates with year
     rf"\b\d{{1,2}}\s+(?:{MONTH_PATTERN})\.?,?\s+\d{{4}}\b",
     rf"\b(?:{MONTH_PATTERN})\.?\s+\d{{1,2}},?\s+\d{{4}}\b",
     r"\b\d{4}-\d{1,2}-\d{1,2}\b",
     r"\b\d{1,2}[/-]\d{1,2}[/-]\d{4}\b",
+
+    # Dates without year
+    rf"\b\d{{1,2}}\s+(?:{MONTH_PATTERN})\.?\b",
+    rf"\b(?:{MONTH_PATTERN})\.?\s+\d{{1,2}}\b",
 ]
 
 
+
+
 def extract_explicit_dates(user_query: str) -> list[date]:
-    """Extract explicitly written dates from the latest user message."""
+    """Extract dates and infer the year when it is not provided."""
 
     matches = []
+
     for pattern in DATE_PATTERNS:
         matches.extend(
             re.finditer(pattern, user_query, flags=re.IGNORECASE)
@@ -261,28 +273,69 @@ def extract_explicit_dates(user_query: str) -> list[date]:
     matches.sort(key=lambda match: match.start())
 
     formats = [
-        "%d %B %Y", "%d %b %Y",
-        "%B %d %Y", "%b %d %Y",
-        "%Y-%m-%d",
-        "%d/%m/%Y", "%d-%m-%Y",
+        ("%d %B %Y", True),
+        ("%d %b %Y", True),
+        ("%B %d %Y", True),
+        ("%b %d %Y", True),
+        ("%Y-%m-%d", True),
+        ("%d/%m/%Y", True),
+        ("%d-%m-%Y", True),
+
+        ("%d %B", False),
+        ("%d %b", False),
+        ("%B %d", False),
+        ("%b %d", False),
     ]
 
     extracted_dates = []
     last_end = -1
 
+    today = date.today()
+
     for match in matches:
+
         if match.start() < last_end:
             continue
 
-        raw_value = match.group(0).replace(",", "").replace(".", "")
+        raw_value = (
+            match.group(0)
+            .replace(",", "")
+            .replace(".", "")
+            .strip()
+        )
+
         parsed_date = None
 
-        for date_format in formats:
+        for date_format, has_year in formats:
+
             try:
-                parsed_date = datetime.strptime(
+                parsed_datetime = datetime.strptime(
                     raw_value, date_format
-                ).date()
+                )
+
+                if has_year:
+                    parsed_date = parsed_datetime.date()
+
+                else:
+                    # Use current year when year is not provided.
+                    year = today.year
+
+                    parsed_date = date(
+                        year,
+                        parsed_datetime.month,
+                        parsed_datetime.day
+                    )
+
+                    # If the date has passed, use next year.
+                    if parsed_date < today:
+                        parsed_date = date(
+                            year + 1,
+                            parsed_datetime.month,
+                            parsed_datetime.day
+                        )
+
                 break
+
             except ValueError:
                 continue
 
@@ -1305,11 +1358,15 @@ async def run_travel_search(
                 "message": "Unsupported travel search category."
             }
 
+<<<<<<< HEAD
     # REVIEW (Arko Sengupta): On error the search state is kept, so the user stays stuck in this flow,
     #   and this message is replaced by the response-guardrail fallback anyway.
     except Exception as error:
+=======
+    except Exception:
+>>>>>>> adee059 (Update travel assistant orchestration and agents)
 
-        print("\nTravel Search API Error:", str(error))
+        logger.exception("Travel Search API failed")
 
         return {
 
