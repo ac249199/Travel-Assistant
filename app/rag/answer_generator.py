@@ -9,6 +9,8 @@ llm = get_llm()
 
 # Initial relevance threshold based on local retrieval tests.
 # This is a raw CrossEncoder score, not a probability.
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged - still
+#   no eval set.
 # REVIEW (Arko Sengupta): Magic number with no eval set in the repo. Build a golden Q&A set (30-50
 #   questions) and measure recall@k, refusal rate and faithfulness before tuning this.
 MIN_RERANKER_SCORE = 3.0
@@ -111,6 +113,7 @@ prompt = ChatPromptTemplate.from_messages([
 
 
 # 3. Create the answer-generation chain
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): Import in the middle of the file - move it to the top.
 from app.schemas.rag_answer_schema import RAGAnswer
 
@@ -118,6 +121,8 @@ structured_llm = llm.with_structured_output(RAGAnswer)
 
 answer_chain = prompt | structured_llm
 
+# REVIEW (Arko Sengupta): [x] NO ACTION NEEDED (re-checked 09-Dec-2026, commit 8a9217c): Good pattern
+#   - keep it.
 # REVIEW (Arko Sengupta): Good: validating LLM-cited source IDs against the real mapping prevents
 #   hallucinated citations.
 def validate_source_ids(source_ids, source_mapping):
@@ -172,6 +177,9 @@ def generate_answer(question: str):
     # Keep only the five highest-scoring relevant chunks
     retrieved_chunks = relevant_chunks[:5]
 
+    # REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): logging
+    #   added only in app.py and travel_search.py; print() is still used here, in orchestrator.py and
+    #   agent_b.py.
     # REVIEW (Arko Sengupta): Use the logging module instead of print() throughout the project.
     print("\n========== RELEVANCE VALIDATION ==========")
 

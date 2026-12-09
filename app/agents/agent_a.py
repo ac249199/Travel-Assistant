@@ -353,6 +353,12 @@ async def run_agent_a(
         prompt=prompt
     )
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c):
+#   Conversation history (last 6 messages) is now passed to Agent A. AgentExecutor is still the legacy
+#   API, rebuilt per request with verbose=True.
 <<<<<<< HEAD
     # Create agent executor
     # REVIEW (Arko Sengupta): AgentExecutor (langchain_classic) is a legacy API, and the agent is

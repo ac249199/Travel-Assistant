@@ -15,6 +15,7 @@ class IntentClassification(BaseModel):
         description="The primary intention of the user's query"
     )
 
+    # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
     # REVIEW (Arko Sengupta): target_agent is chosen by the LLM independently of intent, so the two
     #   can contradict each other. Derive the agent from intent with a dict in code.
     target_agent: Literal[

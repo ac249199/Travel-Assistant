@@ -2,6 +2,7 @@
 import chromadb
 from sentence_transformers import SentenceTransformer
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): Second copy of the same embedding model already loaded in
 #   embedding_service.py - reuse it. Also uses './chroma_db', a different DB from data/chroma_db used
 #   elsewhere.

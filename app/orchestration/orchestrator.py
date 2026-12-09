@@ -57,6 +57,15 @@ async def orchestrate(
     # STEP 1: CHECK PENDING AGENT B STATES
     # =====================================================
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): A pending
+#   workflow still captures every message (now explicitly, without classification). No cancel or
+#   topic-switch handling yet.
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): The new code
+#   still passes response.get('status') through, so 'awaiting_station_selection' / 'error' still hit
+#   the guardrail fallback.
 <<<<<<< HEAD
     # Continue an existing Booking conversation
     # REVIEW (Arko Sengupta): Sticky state: once a conversation is in a workflow, EVERY message goes
@@ -165,6 +174,11 @@ async def orchestrate(
     # STEP 2: RESOLVE QUERY AND IDENTIFY INTENT
     # =====================================================
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): classify_intent
+#   is still a blocking sync call, and followup_resolver adds one more serial LLM call.
 <<<<<<< HEAD
     # REVIEW (Arko Sengupta): Blocking sync call inside an async function. This is also the 1st of 3
     #   serial LLM calls (classifier -> Agent B router -> extractor) before any real work; the router
@@ -344,6 +358,8 @@ async def orchestrate(
         "status": "general",
         "intent": "general",
         "agent": "general",
+        # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): 'This is
+        #   a general conversation.' placeholder is still returned.
         # REVIEW (Arko Sengupta): Placeholder text is shown to users for greetings like 'Hello'. Add a
         #   real general-chat response.
         "message": "This is a general conversation."

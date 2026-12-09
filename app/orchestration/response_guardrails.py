@@ -6,6 +6,8 @@ VALID_AGENTS = {
     "guardrail"
 }
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged -
+#   station selection list and error messages are still replaced by the generic fallback.
 # REVIEW (Arko Sengupta): Missing 'awaiting_station_selection' and 'error' (returned by travel_search)
 #   - those responses get swallowed by the fallback below.
 VALID_STATUSES = {
@@ -87,6 +89,8 @@ def validate_response(result: dict) -> dict:
 
             response = str(result["response"])
 
+            # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c):
+            #   Unchanged.
             # REVIEW (Arko Sengupta): Replacing one exact sentence is bypassed by any rephrasing -
             #   this is not a real guardrail.
             response = response.replace(

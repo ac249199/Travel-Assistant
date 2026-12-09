@@ -1,4 +1,6 @@
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): File has grown
+#   further instead of being split.
 # REVIEW (Arko Sengupta): This file is ~1,300 lines. Split it into hotel/, flight/, train/ and
 #   selection.py modules.
 import json
@@ -106,6 +108,7 @@ def select_travel_option(
     query = user_query.strip().lower()
 
     # Match numerical selection
+    # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
     # REVIEW (Arko Sengupta): Takes the FIRST number in the message: 'for 3 people, option 1' selects
     #   option 3, and '2nd' does not match at all.
     number_match = re.search(
@@ -150,6 +153,8 @@ def select_travel_option(
                     str(option.get("train_number", ""))
                 ])
 
+            # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c):
+            #   Unchanged - selecting by name still never matches.
             # REVIEW (Arko Sengupta): Checks whether the WHOLE query ('book taj ganges') is a
             #   substring of the name ('Taj Ganges') - never true, so selecting by name never works.
             #   Reverse the check or use fuzzy matching.
@@ -346,6 +351,8 @@ def extract_explicit_dates(user_query: str) -> list[date]:
     return list(dict.fromkeys(extracted_dates))
 
 
+# REVIEW (Arko Sengupta): [x] NO ACTION NEEDED (re-checked 09-Dec-2026, commit 8a9217c): Good pattern;
+#   now also extended to dates without a year.
 # REVIEW (Arko Sengupta): Good: deterministic override of LLM date parsing - keep this pattern.
 def apply_deterministic_dates(
     search_state: dict,
@@ -620,6 +627,8 @@ def collect_travel_search_details(
 
     for date_field in date_fields:
         date_value = search_state.get(date_field)
+        # REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): The +10
+        #   years replace() is unchanged and still crashes on 29 Feb.
         # REVIEW (Arko Sengupta): date.today().replace(year=+10) raises ValueError on 29 Feb, and this
         #   runs outside the try block, so it crashes. Past dates are also silently reset to None
         #   without telling the user why.
@@ -696,6 +705,7 @@ def collect_travel_search_details(
 # 8. STAYAPI DESTINATION LOOKUP
 # =========================================================
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): A cached dev fixture (relative path) is used in the production code path.
 def get_stayapi_destination(destination: str):
 
@@ -906,6 +916,8 @@ def format_hotel_results_for_user(search_result: dict):
 # 11. FLIGHT SEARCH
 # =========================================================
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged -
+#   children/infants/budget/class/quota still unused.
 # REVIEW (Arko Sengupta): children/infants are collected but never passed to search_flights. Same for
 #   hotel budget_per_night/preferences and train class/quota - users are asked for details that are
 #   ignored.
@@ -1358,6 +1370,12 @@ async def run_travel_search(
                 "message": "Unsupported travel search category."
             }
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Error is
+#   now logged with logger.exception. Search state is still kept on error and the message is still
+#   swallowed by the response guardrail.
 <<<<<<< HEAD
     # REVIEW (Arko Sengupta): On error the search state is kept, so the user stays stuck in this flow,
     #   and this message is replaced by the response-guardrail fallback anyway.

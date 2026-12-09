@@ -6,6 +6,7 @@ from rank_bm25 import BM25Okapi
 
 
 # 1. Load all chunks
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): Relative path, loaded at import time. Tokenizer has no stopword removal or
 #   stemming.
 with open(

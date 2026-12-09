@@ -1,4 +1,11 @@
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): .gitignore
+#   now lists chroma_db/ and data/chroma_db/, but 13 Chroma files and 35 .pyc files are still tracked
+#   (run git rm --cached). Still no README - commit 8a9217c is named 'readme' but adds none. Tests are
+#   still only in archive/.
 <<<<<<< HEAD
 # REVIEW (Arko Sengupta): Repo-level notes: no README (despite the 'added read me' commit); .pyc files
 #   are committed (remove with git rm --cached); two Chroma DBs (./chroma_db and data/chroma_db) plus
@@ -140,6 +147,8 @@ if not st.session_state.messages:
 # RESPONSE EXTRACTION
 # ---------------------------------
 
+# REVIEW (Arko Sengupta): [x] RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): extract_response now
+#   formats clarification_required into a readable message.
 # REVIEW (Arko Sengupta): For status 'clarification_required' the orchestrator returns only
 #   'missing_information', so this falls through to str(response) and the user sees a raw Python dict.
 def extract_response(response):
@@ -289,6 +298,12 @@ if user_query:
 
             try:
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): asyncio.run
+#   replaced with run_async (background event loop), but the calls underneath (requests.get,
+#   chain.invoke) are still blocking.
 <<<<<<< HEAD
                 # REVIEW (Arko Sengupta): asyncio.run inside Streamlit, while most 'async' code
                 #   underneath is blocking (requests.get, chain.invoke). Either go fully async or keep
@@ -306,6 +321,11 @@ if user_query:
 
                 assistant_response = extract_response(response)
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Merge conflict
+#   markers were committed in 8a9217c - this file does not compile and the app cannot start. Keep the
+#   adee059 side, delete the markers, run the app, then push.
+# REVIEW (Arko Sengupta): [x] RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Exception is now
+#   logged with logger.exception and the user sees a generic message.
 <<<<<<< HEAD
             # REVIEW (Arko Sengupta): Showing str(e) to users leaks internals. Log the exception and
             #   show a generic message.
