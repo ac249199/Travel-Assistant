@@ -1,0 +1,32 @@
+[33mcommit ab1a4880cce2c4f2a325edd5b833fb7a00ea2cf0[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfix/feedbacks[m[33m, [m[1;31morigin/fix/feedbacks[m[33m)[m
+Author: Arko Sengupta <arko.sengupta@appinventiv.com>
+Date:   Wed Dec 9 23:33:27 2026 +0530
+
+    Add review status checklist for commit 8a9217c
+    
+    - Mark each REVIEW comment as resolved / partially resolved / not resolved
+    - Flag the 7 merge-conflict blocks committed in 8a9217c (app does not start)
+    - Add README.md with the full review checklist and summary
+
+ README.md                                | 85 [32m++++++++++++++++++++++++++++++++[m
+ app.py                                   | 20 [32m++++++++[m
+ app/agents/agent_a.py                    |  6 [32m+++[m
+ app/agents/agent_b.py                    |  7 [32m+++[m
+ app/agents/booking_workflow.py           |  4 [32m++[m
+ app/agents/travel_search.py              | 18 [32m+++++++[m
+ app/agents/trip_planner.py               |  1 [32m+[m
+ app/config.py                            |  1 [32m+[m
+ app/orchestration/input_guardrails.py    |  2 [32m+[m
+ app/orchestration/intent_classifier.py   |  3 [32m++[m
+ app/orchestration/orchestrator.py        | 16 [32m++++++[m
+ app/orchestration/response_guardrails.py |  4 [32m++[m
+ app/rag/answer_generator.py              |  8 [32m+++[m
+ app/rag/bm25_service.py                  |  1 [32m+[m
+ app/rag/chroma_service.py                |  1 [32m+[m
+ app/rag/embedding_service.py             |  1 [32m+[m
+ app/rag/itinerary_retriever.py           |  1 [32m+[m
+ app/schemas/intent_schema.py             |  1 [32m+[m
+ app/services/airport_service.py          |  1 [32m+[m
+ app/services/llm_service.py              |  1 [32m+[m
+ app/services/train_service.py            |  1 [32m+[m
+ 21 files changed, 183 insertions(+)

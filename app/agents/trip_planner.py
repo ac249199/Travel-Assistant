@@ -82,6 +82,7 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): Itinerary retrieval has no reranker/threshold, unlike the main RAG. Prompt
 #   rule 13 (no places outside the context) conflicts with rule 5 (adapt to interests), and interests
 #   are never collected.

@@ -16,6 +16,9 @@ structured_llm = llm.with_structured_output(
 
 
 # Define classification instructions
+# REVIEW (Arko Sengupta): [~] PARTIALLY RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Follow-ups
+#   are now rewritten by followup_resolver before classification. The conflicting travel_search
+#   definitions (buses/activities) are still present.
 # REVIEW (Arko Sengupta): The prompt says travel_search includes buses/activities, but the guardrail
 #   and the Agent B router say it doesn't - conflicting definitions. The classifier sees only the
 #   current message (no history), so follow-ups like 'what about its history?' get misrouted.

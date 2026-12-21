@@ -1,6 +1,7 @@
 
 # Common Indian airport mappings
 
+# REVIEW (Arko Sengupta): [ ] NOT RESOLVED (re-checked 09-Dec-2026, commit 8a9217c): Unchanged.
 # REVIEW (Arko Sengupta): Hard-coded 14 cities: 'Bombay', 'DEL', 'New Delhi, India' all fail. Use an
 #   airport dataset or an autocomplete API.
 AIRPORT_CODES = {
